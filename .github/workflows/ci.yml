@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  workflow_call:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.3', '7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5']
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Scan source and history for secrets and private data
+        if: matrix.php == '8.3'
+        run: bash .github/privacy.sh source
+      - name: Check installer and offline upgrade instructions
+        run: python3 .github/check_installation.py
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: curl, json, zip
+          coverage: none
+          tools: none
+
+      - name: Preserve plugin state on upgrade
+        run: php tests/upgrade_state.php
+      - name: Audit and test
+        run: php scripts/check.php
+      - name: Verify V10 release metadata and archive
+        run: python3 scripts/check_package.py
+      - name: Scan verified packages for secrets and private data
+        if: matrix.php == '8.3'
+        run: bash .github/privacy.sh package

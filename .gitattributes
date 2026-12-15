@@ -1,0 +1,4 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+/scripts/check_package.py linguist-language=Python linguist-detectable

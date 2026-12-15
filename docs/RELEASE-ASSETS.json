@@ -1,0 +1,9 @@
+{
+  "version": "v1.0.0",
+  "installer": "geetest_captcha_v1.0.0_zjmf_v10_import.zip",
+  "prerelease": false,
+  "runtime_members": 7,
+  "install_directory": "public/plugins/captcha/geetest_captcha",
+  "extract_to": "public/plugins/",
+  "checksum_file": "geetest_captcha_v1.0.0_SHA256SUMS.txt"
+}
