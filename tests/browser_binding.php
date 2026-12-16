@@ -6,6 +6,11 @@ function checkBinding($value, $label) { if (!$value) { throw new RuntimeExceptio
 $logic = new GeetestCaptchaLogic();
 $match = new ReflectionMethod($logic, 'matchesClient');
 $browser = new ReflectionMethod($logic, 'browserHash');
+// PHP 7.3–8.0 require explicit access to invoke non-public methods in tests.
+if (PHP_VERSION_ID < 80100) {
+    $match->setAccessible(true);
+    $browser->setAccessible(true);
+}
 $_SERVER['HTTP_USER_AGENT'] = 'V10 synthetic browser';
 $_SERVER['REMOTE_ADDR'] = '203.0.113.10';
 $_COOKIE['__Host-gt4_front'] = str_repeat('a', 64);
