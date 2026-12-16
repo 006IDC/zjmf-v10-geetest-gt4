@@ -11,6 +11,9 @@ from zipfile import ZipFile
 docs = Path("docs")
 assets = json.loads((docs / "RELEASE-ASSETS.json").read_text())
 tag = assets["version"]
+release_tag = assets.get("release_tag", tag)
+if release_tag not in (tag, tag + "-r2"):
+    sys.exit("Invalid release revision")
 root = "captcha/geetest_captcha/"
 entry = root + "GeetestCaptcha.php"
 
@@ -22,7 +25,7 @@ def check(ok, message):
 
 check(re.fullmatch(r"v\d+\.\d+\.\d+(-rc\.\d+)?", tag), "Invalid version")
 if os.getenv("GITHUB_REF_TYPE") == "tag":
-    check(os.environ["GITHUB_REF_NAME"] == tag, "Tag differs from release metadata")
+    check(os.environ["GITHUB_REF_NAME"] == release_tag, "Tag differs from release metadata")
 check(assets["prerelease"] is ("-rc." in tag), "Wrong prerelease flag")
 check(assets["extract_to"] == "public/plugins/" and
       assets["install_directory"] == "public/plugins/" + root.rstrip("/"), "Wrong install path")
@@ -58,7 +61,7 @@ dist = Path("dist")
 installer = dist / assets["installer"]
 check(installer.parent == dist and installer.suffix == ".zip", "Invalid installer name")
 if not assets["prerelease"]:
-    link = f"https://github.com/006IDC/zjmf-v10-geetest-gt4/releases/download/{tag}/{installer.name}"
+    link = f"https://github.com/006IDC/zjmf-v10-geetest-gt4/releases/download/{release_tag}/{installer.name}"
     for doc in (Path("README.md"), docs / "INSTALLATION.md"):
         check(link in doc.read_text(), f"Incorrect installer link in {doc}")
 files = payload(installer)
