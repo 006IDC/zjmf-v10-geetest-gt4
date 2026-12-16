@@ -4,7 +4,7 @@
 
 适用于智简魔方业务系统 V10 10.7.5 全新安装。需要极验账号和应用配置，当前仅支持单机文件缓存。
 
-**[下载 GitHub 安装包 1.0.0-r2（ZIP）](https://github.com/006IDC/zjmf-v10-geetest-gt4/releases/download/v1.0.0-r2/geetest_captcha_v1.0.0_zjmf_v10_import.zip)** · [安装说明](docs/INSTALLATION.md) · [提交问题](https://github.com/006IDC/zjmf-v10-geetest-gt4/issues/new) · [官网](https://www.006idc.cn/)
+**[下载 GitHub 安装包 1.0.0-r2（ZIP）](https://github.com/006IDC/zjmf-v10-geetest-gt4/releases/download/v1.0.0-r2/geetest_captcha_v1.0.0_zjmf_v10_import.zip)** · [安装说明](docs/INSTALLATION.md) · [提交问题](https://github.com/006IDC/zjmf-v10-geetest-gt4/issues/new)
 
 本包适用于 V10 10.7.5 全新安装。r2 是本次发行批次，系统内版本号仍为 1.0.0。已有同名插件请勿直接覆盖。
 
