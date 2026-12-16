@@ -10,6 +10,8 @@ class GeetestCaptchaLogic
     public const SDK_FILE = 'assets/gt4.scoped.19f1e4e9.js';
     public const SDK_INTEGRITY = 'sha384-ZPk9/6nqygi1Dii0zngPBhEpubDO+O0QwIxMmZGAj8PASGz3XoVFMcqHnERn3p2d';
 
+    private const FRONT_COOKIE = '__Host-gt4_front';
+
     private $config;
 
     private $validator;
@@ -65,6 +67,9 @@ class GeetestCaptchaLogic
             'issued_at'        => time(),
             'validated_digest' => '',
         ];
+        if (!$isAdmin) {
+            $state['browser_hash'] = $this->browserHash(true);
+        }
         try {
             $issued = Cache::set($this->challengeKey($token), $state, $ttl);
         } catch (\Throwable $e) {
@@ -113,7 +118,7 @@ class GeetestCaptchaLogic
 
             if (!is_array($state)
                 || ($state['scope'] ?? '') !== $scope
-                || ($state['client_hash'] ?? '') !== $this->clientHash()
+                || !$this->matchesClient($state, $scope)
             ) {
                 return $this->failure('challenge_mismatch');
             }
@@ -659,6 +664,44 @@ HTML;
             flock($lock, LOCK_UN);
             fclose($lock);
         }
+    }
+
+    private function matchesClient(array $state, $scope)
+    {
+        // Preserve the original path for in-flight challenges and clients without cookies.
+        if (($state['client_hash'] ?? '') === $this->clientHash()) {
+            return true;
+        }
+        $expected = $state['browser_hash'] ?? null;
+        if ($scope !== 'front' || !is_string($expected) || strlen($expected) !== 64) {
+            return false;
+        }
+        $actual = $this->browserHash(false);
+        return is_string($actual) && hash_equals($expected, $actual);
+    }
+
+    // A front-end challenge can traverse different network exits. Keep the
+    // browser proof out of the page, challenge payload and server-side cache.
+    private function browserHash($issue)
+    {
+        $value = $_COOKIE[self::FRONT_COOKIE] ?? null;
+        if (!is_string($value) || !preg_match('/^[a-f0-9]{64}$/D', $value)) {
+            if (!$issue || headers_sent()) {
+                return null;
+            }
+            try {
+                $value = bin2hex(random_bytes(32));
+                if (!setcookie(self::FRONT_COOKIE, $value, [
+                    'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax',
+                ])) {
+                    return null;
+                }
+            } catch (\Throwable $e) {
+                return null;
+            }
+        }
+        $agent = (string) ($_SERVER['HTTP_USER_AGENT'] ?? '');
+        return hash('sha256', $value . '|' . substr($agent, 0, 256));
     }
 
     private function clientHash()
