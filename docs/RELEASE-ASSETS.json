@@ -5,5 +5,6 @@
   "runtime_members": 7,
   "install_directory": "public/plugins/captcha/geetest_captcha",
   "extract_to": "public/plugins/",
-  "checksum_file": "geetest_captcha_v1.0.0_SHA256SUMS.txt"
+  "checksum_file": "geetest_captcha_v1.0.0_SHA256SUMS.txt",
+  "release_tag": "v1.0.0-r2"
 }

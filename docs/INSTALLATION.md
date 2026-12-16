@@ -2,7 +2,7 @@
 
 在 V10 的登录、注册等页面使用极验第四代人机验证。管理员可以选择哪些操作需要验证。
 
-[下载 geetest_captcha_v1.0.0_zjmf_v10_import.zip](https://github.com/006IDC/zjmf-v10-geetest-gt4/releases/download/v1.0.0/geetest_captcha_v1.0.0_zjmf_v10_import.zip) · [下载校验文件](https://github.com/006IDC/zjmf-v10-geetest-gt4/releases/download/v1.0.0/geetest_captcha_v1.0.0_SHA256SUMS.txt) · [适用环境](COMPATIBILITY.md)
+[下载 geetest_captcha_v1.0.0_zjmf_v10_import.zip](https://github.com/006IDC/zjmf-v10-geetest-gt4/releases/download/v1.0.0-r2/geetest_captcha_v1.0.0_zjmf_v10_import.zip) · [下载校验文件](https://github.com/006IDC/zjmf-v10-geetest-gt4/releases/download/v1.0.0-r2/geetest_captcha_v1.0.0_SHA256SUMS.txt) · [适用环境](COMPATIBILITY.md)
 
 ## 首次安装
 

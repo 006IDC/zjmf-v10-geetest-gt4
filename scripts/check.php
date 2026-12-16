@@ -60,6 +60,7 @@ foreach ($phpFiles as $file) {
 }
 
 runCommand([PHP_BINARY, 'tests/security_contract.php'], $root);
+runCommand([PHP_BINARY, 'tests/browser_binding.php'], $root);
 runCommand([PHP_BINARY, 'tests/config_contract.php'], $root);
 runCommand([PHP_BINARY, 'tests/render_contract.php'], $root);
 runCommand([PHP_BINARY, 'tests/uninstall_contract.php'], $root);

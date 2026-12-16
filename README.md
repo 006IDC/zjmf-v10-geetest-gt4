@@ -1,12 +1,16 @@
 # 智简魔方 V10 · 极验 GT4 验证码
 
-在 V10 的登录、注册等页面使用极验第四代人机验证。管理员可以选择哪些操作需要验证。
+在 V10 登录、注册等入口接入极验 GT4。支持手机网络切换后的同一浏览器验证。
 
-**[下载极验 GT4 验证码 1.0.0 安装包（ZIP）](https://github.com/006IDC/zjmf-v10-geetest-gt4/releases/download/v1.0.0/geetest_captcha_v1.0.0_zjmf_v10_import.zip)**　[详细安装说明](docs/INSTALLATION.md)　[版本说明](docs/RELEASE-1.0.0.md)
+适用于智简魔方业务系统 V10 10.7.5 全新安装。需要极验账号和应用配置，当前仅支持单机文件缓存。
 
-适用于 V10 10.7.5。先准备同一个极验应用的 Captcha ID 和 Captcha Key。当前只支持单台网站服务器使用 V10 自带的文件缓存。
+**[下载 GitHub 安装包 1.0.0-r2（ZIP）](https://github.com/006IDC/zjmf-v10-geetest-gt4/releases/download/v1.0.0-r2/geetest_captcha_v1.0.0_zjmf_v10_import.zip)** · [安装说明](docs/INSTALLATION.md) · [提交问题](https://github.com/006IDC/zjmf-v10-geetest-gt4/issues/new)
+
+本包适用于 V10 10.7.5 全新安装。r2 是本次发行批次，系统内版本号仍为 1.0.0。已有同名插件请勿直接覆盖。
 
 ## 第一次安装
+
+先准备同一极验应用的 Captcha ID 和 Captcha Key。前台浏览器需允许本站 Cookie。
 
 1. 点上面的下载链接，解压 `geetest_captcha_v1.0.0_zjmf_v10_import.zip`。如果从 GitHub 发行页下载，选同名文件，跳过 GitHub 自动生成的 Source code 压缩包。
 2. 找到解压后的 `captcha/geetest_captcha`，只把 **`geetest_captcha` 这个文件夹** 上传到V10 网站根目录下的 `public/plugins/captcha/` 下。
