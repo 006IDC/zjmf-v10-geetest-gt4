@@ -6,7 +6,7 @@
 
 **[下载 GitHub 安装包 1.0.0-r3（ZIP）](https://github.com/006IDC/zjmf-v10-geetest-gt4/releases/download/v1.0.0-r3/geetest_captcha_v1.0.0_zjmf_v10_import.zip)** · [安装说明](docs/INSTALLATION.md) · [提交问题](https://github.com/006IDC/zjmf-v10-geetest-gt4/issues/new)
 
-本包适用于 V10 10.7.5 全新安装。r2 是本次发行批次，系统内版本号仍为 1.0.0。已有同名插件请勿直接覆盖。
+本包适用于 V10 10.7.5 全新安装。本次只修订安装包，系统内版本仍为 1.0.0，无需重装。已有同名插件请勿直接覆盖。
 
 ## 第一次安装
 
