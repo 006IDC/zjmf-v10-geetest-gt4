@@ -49,7 +49,10 @@ class GeetestCaptchaLogic
                 : '安全验证暂时不可用，请稍后重试；仍失败请联系支持');
         }
 
-        if ($this->rateLimitExceeded('issue', $scope)) {
+        if ($this->rateLimitExceeded('issue', [
+            'scope' => $scope,
+            'limit' => $this->intConfig('issue_rate_limit', [5, 120]),
+        ])) {
             return $this->renderUnavailable($isAdmin, '验证请求过于频繁，请稍后再试');
         }
 
@@ -89,7 +92,10 @@ class GeetestCaptchaLogic
         }
 
         $scope = $this->requestScope();
-        if ($this->rateLimitExceeded('verify', $scope)) {
+        if ($this->rateLimitExceeded('verify', [
+            'scope' => $scope,
+            'limit' => $this->intConfig('verify_rate_limit', [5, 180]),
+        ])) {
             return $this->failure('rate_limited');
         }
 
@@ -637,11 +643,10 @@ HTML;
         return 'v10_geetest_challenge_' . hash('sha256', (string) $token);
     }
 
-    private function rateLimitExceeded($action, $scope)
+    private function rateLimitExceeded($action, array $budget)
     {
-        $limit = $action === 'issue'
-            ? $this->intConfig('issue_rate_limit', [5, 120])
-            : $this->intConfig('verify_rate_limit', [5, 180]);
+        $scope = $budget['scope'];
+        $limit = $budget['limit'];
         $bucket = (int) floor(time() / 60);
         $key = 'v10_geetest_rate_' . preg_replace('/[^a-z_]/', '', (string) $action)
             . '_' . preg_replace('/[^a-z_]/', '', (string) $scope)

@@ -19,20 +19,20 @@ $hash=new ReflectionMethod($logic,'clientHash');$hash->setAccessible(true);
 if(isset($options['worker'])){
  $_SERVER['REMOTE_ADDR']='198.51.100.10';$_SERVER['HTTP_USER_AGENT']='CONCURRENT-'.$options['worker'];
  $deadline=microtime(true)+20;while(!file_exists($work.'/go')&&microtime(true)<$deadline)usleep(1000);
- ckRate(file_exists($work.'/go'),'worker barrier');echo $rate->invoke($logic,'concurrent_issue','front',20)?'0':'1';exit;
+ ckRate(file_exists($work.'/go'),'worker barrier');echo $rate->invoke($logic,'concurrent_issue',['scope'=>'front','limit'=>20])?'0':'1';exit;
 }
 $bucket=(int)floor(time()/60);$accepted=0;$binding=[];
-foreach(['A','B','C']as$ua){$_SERVER['HTTP_USER_AGENT']=$ua;$binding[]=$hash->invoke($logic);for($i=0;$i<21;$i++)if(!$rate->invoke($logic,'issue','front',20))$accepted++;}
+foreach(['A','B','C']as$ua){$_SERVER['HTTP_USER_AGENT']=$ua;$binding[]=$hash->invoke($logic);for($i=0;$i<21;$i++)if(!$rate->invoke($logic,'issue',['scope'=>'front','limit'=>20]))$accepted++;}
 $expected=(int)($options['expected']??20);ckRate($accepted===$expected,'UA aggregate expected '.$expected.' got '.$accepted);ckRate(count(array_unique($binding))===3,'challenge UA binding retained');
 if($expected===60){echo json_encode(['result'=>'OLD_REPRODUCED','accepted'=>$accepted]);exit;}
-ckRate(!$rate->invoke($logic,'verify','front',20),'verify separate budget');ckRate(!$rate->invoke($logic,'issue','admin',20),'admin separate budget');
-$_SERVER['HTTP_X_FORWARDED_FOR']='203.0.113.20';ckRate($rate->invoke($logic,'issue','front',20),'untrusted forwarded header cannot reset');
-$_SERVER['REMOTE_ADDR']='203.0.113.20';ckRate(!$rate->invoke($logic,'issue','front',20),'independent IP positive');
+ckRate(!$rate->invoke($logic,'verify',['scope'=>'front','limit'=>20]),'verify separate budget');ckRate(!$rate->invoke($logic,'issue',['scope'=>'admin','limit'=>20]),'admin separate budget');
+$_SERVER['HTTP_X_FORWARDED_FOR']='203.0.113.20';ckRate($rate->invoke($logic,'issue',['scope'=>'front','limit'=>20]),'untrusted forwarded header cannot reset');
+$_SERVER['REMOTE_ADDR']='203.0.113.20';ckRate(!$rate->invoke($logic,'issue',['scope'=>'front','limit'=>20]),'independent IP positive');
 $proxy=new captcha\geetest_captcha\logic\GeetestCaptchaLogic(['trusted_proxies'=>'127.0.0.1/32']);
 $_SERVER['REMOTE_ADDR']='127.0.0.1';$_SERVER['HTTP_X_FORWARDED_FOR']='203.0.113.10';$_SERVER['HTTP_USER_AGENT']='A';
-for($i=0;$i<20;$i++)ckRate(!$rate->invoke($proxy,'proxy_issue','front',20),'trusted proxy client quota');
-$_SERVER['HTTP_USER_AGENT']='B';ckRate($rate->invoke($proxy,'proxy_issue','front',20),'trusted proxy changing UA blocked');
-$_SERVER['HTTP_X_FORWARDED_FOR']='203.0.113.20';ckRate(!$rate->invoke($proxy,'proxy_issue','front',20),'trusted proxy second client positive');
+for($i=0;$i<20;$i++)ckRate(!$rate->invoke($proxy,'proxy_issue',['scope'=>'front','limit'=>20]),'trusted proxy client quota');
+$_SERVER['HTTP_USER_AGENT']='B';ckRate($rate->invoke($proxy,'proxy_issue',['scope'=>'front','limit'=>20]),'trusted proxy changing UA blocked');
+$_SERVER['HTTP_X_FORWARDED_FOR']='203.0.113.20';ckRate(!$rate->invoke($proxy,'proxy_issue',['scope'=>'front','limit'=>20]),'trusted proxy second client positive');
 // Precreate exact File cache parent; no mkdir races counted as rate outcomes.
 $key='v10_geetest_rate_concurrent_issue_front_'.substr(hash('sha256','198.51.100.10'),0,32).'_'.$bucket;ckRate(think\facade\Cache::set($key,0,120),'preseed');
 $children=[];
