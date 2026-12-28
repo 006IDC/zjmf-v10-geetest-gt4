@@ -16,7 +16,7 @@ class GeetestCaptcha extends Plugin
         'title'       => '极验行为验证第四代',
         'description' => '极验行为验证第四代，支持 V10 统一验证码场景、服务端二次校验、一次性 Token 与限流防爆破',
         'author'      => 'Open Source Community',
-        'version'     => '1.0.0',
+        'version'     => '1.0.1',
     ];
 
     public function install()
