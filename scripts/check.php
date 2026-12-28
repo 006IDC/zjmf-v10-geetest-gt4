@@ -80,7 +80,6 @@ if ($zip->open($package) !== true) {
     checkFail('无法打开普通安装包');
 }
 $entries = [];
-$hashes = [];
 $allowedCredentialFixtures = [
     'examplecaptchaidexamplecaptchaid',
     'examplekeyexamplekeyexamplekeyex',
@@ -116,11 +115,6 @@ for ($index = 0; $index < $zip->numFiles; $index++) {
         $zip->close();
         checkFail('无法读取安装包文件：' . $name);
     }
-    if ($name === 'captcha/geetest_captcha/v10-manifest.json') {
-        $manifest = json_decode($bytes, true, 512, JSON_THROW_ON_ERROR);
-        continue;
-    }
-    $hashes[$name] = hash('sha256', $bytes);
     $sourcePath = $root . '/' . substr($name, strlen('captcha/'));
     $sourceBytes = is_file($sourcePath) ? file_get_contents($sourcePath) : false;
     $expectedBytes = $name === 'captcha/geetest_captcha/' . GeetestCaptchaLogic::SDK_FILE
@@ -150,11 +144,7 @@ for ($index = 0; $index < $zip->numFiles; $index++) {
     }
 }
 $zip->close();
-if (($manifest ?? null) !== ['version' => substr($assets['version'], 1), 'files' => $hashes]) {
-    checkFail('安装包离线清单不一致');
-}
 $expected = [
-    'captcha/geetest_captcha/v10-manifest.json',
     'captcha/geetest_captcha/',
     'captcha/geetest_captcha/GeetestCaptcha.php',
     'captcha/geetest_captcha/README.md',

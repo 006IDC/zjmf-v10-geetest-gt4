@@ -104,7 +104,6 @@ if (!mkdir($temporaryRoot, 0700, true)) {
 }
 
 try {
-    $hashes = [];
     $stagePlugin = $temporaryRoot . '/' . PLUGIN_SLUG;
     foreach (RUNTIME_FILES as $relative) {
         $source = $pluginRoot . '/' . $relative;
@@ -131,15 +130,9 @@ try {
         if (file_put_contents($target, $bytes, LOCK_EX) === false) {
             buildFail('无法写入构建文件：' . $relative);
         }
-        $hashes['captcha/' . PLUGIN_SLUG . '/' . $relative] = hash('sha256', $bytes);
         touch($target, 946684800);
     }
 
-    $index = $stagePlugin . '/v10-manifest.json';
-    $body = json_encode(['version' => $releaseVersion, 'files' => $hashes], JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
-    if (file_put_contents($index, $body . "\n") === false || !touch($index, 946684800)) {
-        buildFail('无法写入离线清单');
-    }
     $zip = new ZipArchive();
     if ($zip->open($output, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
         buildFail('无法创建安装包');
@@ -154,7 +147,7 @@ try {
             }
         }
     }
-    foreach (array_merge(RUNTIME_FILES, ['v10-manifest.json']) as $relative) {
+    foreach (RUNTIME_FILES as $relative) {
         $archivePath = 'captcha/' . PLUGIN_SLUG . '/' . $relative;
         if (!$zip->addFile($stagePlugin . '/' . $relative, $archivePath)
             || !$zip->setExternalAttributesName($archivePath, ZipArchive::OPSYS_UNIX, 0100644 << 16)
