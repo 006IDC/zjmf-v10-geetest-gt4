@@ -39,23 +39,20 @@ gcAssert(
         === '0c5260d6aab2ecf23021100097dec084e5031dcc59dad4104177c4cae4625468',
     'sign_token 必须按 HMAC-SHA256(key, lot_number) 生成'
 );
-$riskType = GeetestValidator::buildRiskType(
-    'slide',
-    '1786250000.123456',
-    str_repeat('c', 32),
-    str_repeat('b', 32)
-);
+gcAssert(GeetestValidator::buildRiskType([], str_repeat('b', 32)) === '', '缺少挑战参数必须拒绝');
+gcAssert(!(new GeetestValidator())->verify([], [])['success'], '配置缺失不得调用上游');
+$riskType = GeetestValidator::buildRiskType(['mode'=>'slide', 'timestamp'=>'1786250000.123456', 'nonce'=>str_repeat('c', 32)], str_repeat('b', 32));
 gcAssert(
     $riskType === 'slide|1786250000.123456|' . str_repeat('c', 32)
         . '|eb5e9a3292af4cf970e8faf60e7a115d3e9c3e84bc51cd09533183e349b41e28',
     '指定验证形态必须按官方格式签名'
 );
 gcAssert(
-    GeetestValidator::buildRiskType('smart', '1786250000.123456', str_repeat('c', 32), str_repeat('b', 32)) === '',
+    GeetestValidator::buildRiskType(['mode'=>'smart', 'timestamp'=>'1786250000.123456', 'nonce'=>str_repeat('c', 32)], str_repeat('b', 32)) === '',
     '智能模式不得伪造 riskType'
 );
 gcAssert(
-    GeetestValidator::buildRiskType('slide', 'bad', str_repeat('c', 32), str_repeat('b', 32)) === '',
+    GeetestValidator::buildRiskType(['mode'=>'slide', 'timestamp'=>'bad', 'nonce'=>str_repeat('c', 32)], str_repeat('b', 32)) === '',
     '非法时间戳必须拒绝'
 );
 gcAssert(

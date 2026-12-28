@@ -81,7 +81,7 @@ class NativeConcurrentValidator extends GeetestValidator
 {
     public $directory;
     public $pauseBase = false;
-    public function verify(array $payload, $captchaId, $captchaKey, $timeoutSeconds)
+    public function verify(array $payload, array $options)
     {
         if ($this->pauseBase) {
             touch($this->directory . '/base-entered-provider');
