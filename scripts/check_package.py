@@ -12,7 +12,7 @@ docs = Path("docs")
 assets = json.loads((docs / "RELEASE-ASSETS.json").read_text())
 tag = assets["version"]
 release_tag = assets.get("release_tag", tag)
-if release_tag not in (tag, tag + "-r2"):
+if release_tag not in (tag, tag + "-r2", tag + "-r3"):
     sys.exit("Invalid release revision")
 root = "captcha/geetest_captcha/"
 entry = root + "GeetestCaptcha.php"
@@ -29,7 +29,7 @@ if os.getenv("GITHUB_REF_TYPE") == "tag":
 check(assets["prerelease"] is ("-rc." in tag), "Wrong prerelease flag")
 check(assets["extract_to"] == "public/plugins/" and
       assets["install_directory"] == "public/plugins/" + root.rstrip("/"), "Wrong install path")
-for doc in ("INSTALLATION.md", "COMPATIBILITY.md", f"RELEASE-{tag[1:]}.md"):
+for doc in ("INSTALLATION.md", "COMPATIBILITY.md", f"RELEASE-{release_tag[1:]}.md"):
     check((docs / doc).read_text().strip(), f"Empty {doc}")
 
 
