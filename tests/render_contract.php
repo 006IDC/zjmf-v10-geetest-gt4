@@ -79,10 +79,12 @@ namespace {
     class StubGeetestValidator extends GeetestValidator
     {
         public $verifyCalls = 0;
+        public $lastOptions;
         public $verifySuccess = true;
 
-        public function verify(array $payload, $captchaId, $captchaKey, $timeoutSeconds)
+        public function verify(array $payload, array $options)
         {
+            $this->lastOptions = $options;
             $this->verifyCalls++;
             return $this->verifySuccess
                 ? ['success' => true, 'code' => 'success']
@@ -176,6 +178,7 @@ namespace {
     $payload = validPayload();
     $base = $logic->verify(['token' => $token, 'captcha' => $payload, 'base' => true]);
     renderAssert(($base['status'] ?? 0) === 200, 'V10 基础预检必须进入 GT4 服务端二次校验');
+    renderAssert($validator->lastOptions === ['captcha_id'=>$exampleId, 'captcha_key'=>$exampleKey, 'timeout'=>5], '上游校验必须使用服务端配置');
     renderAssert($validator->verifyCalls === 1, '基础预检必须调用极验 validate 一次');
     $final = $logic->verify(['token' => $token, 'captcha' => $payload]);
     renderAssert(($final['status'] ?? 0) === 200, '相同负载的最终校验必须成功');

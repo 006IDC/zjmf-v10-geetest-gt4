@@ -1,8 +1,8 @@
-# 极验 GT4 验证码 1.0.0 安装与使用
+# 极验 GT4 验证码 1.0.1 安装与使用
 
 在 V10 的登录、注册等页面使用极验第四代人机验证。管理员可以选择哪些操作需要验证。
 
-[下载 geetest_captcha_v1.0.0_zjmf_v10_import.zip](https://github.com/006IDC/zjmf-v10-geetest-gt4/releases/download/v1.0.0-r3/geetest_captcha_v1.0.0_zjmf_v10_import.zip) · [下载校验文件](https://github.com/006IDC/zjmf-v10-geetest-gt4/releases/download/v1.0.0-r3/geetest_captcha_v1.0.0_SHA256SUMS.txt) · [适用环境](COMPATIBILITY.md)
+[下载 geetest_captcha_v1.0.1_zjmf_v10_import.zip](https://github.com/006IDC/zjmf-v10-geetest-gt4/releases/download/v1.0.1/geetest_captcha_v1.0.1_zjmf_v10_import.zip) · [下载校验文件](https://github.com/006IDC/zjmf-v10-geetest-gt4/releases/download/v1.0.1/geetest_captcha_v1.0.1_SHA256SUMS.txt) · [适用环境](COMPATIBILITY.md)
 
 ## 已安装的站点如何升级
 

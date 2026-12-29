@@ -67,7 +67,7 @@ namespace {
     require_once $source;
     class ConcurrentValidator extends GeetestValidator
     {
-        public function verify(array $payload, $captchaId, $captchaKey, $timeoutSeconds)
+        public function verify(array $payload, array $options)
         {
             return ['success' => true, 'code' => 'success'];
         }

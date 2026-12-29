@@ -81,7 +81,7 @@ class NativeConcurrentValidator extends GeetestValidator
 {
     public $directory;
     public $pauseBase = false;
-    public function verify(array $payload, $captchaId, $captchaKey, $timeoutSeconds)
+    public function verify(array $payload, array $options)
     {
         if ($this->pauseBase) {
             touch($this->directory . '/base-entered-provider');
@@ -143,12 +143,13 @@ $seed = function ($directory, $padding = 0) use ($app, $source, &$driverReported
         // read/unserialize window open. Driver, facade and logic stay unmodified.
         $state['synthetic_padding'] = str_repeat('x', $padding);
     }
+    // Rate buckets use IP only. Challenge binding still includes the user agent.
     // Pre-create native rate bucket files before workers start. This avoids a
     // separate native File mkdir race polluting stdout during this lock test.
-    $clientHash = $state['client_hash'];
+    $rateHash = substr(hash('sha256', $_SERVER['REMOTE_ADDR']), 0, 32);
     $bucket = (int) floor(time() / 60);
     for ($offset = 0; $offset < 2; $offset++) {
-        nativeAssert(Cache::set('v10_geetest_rate_verify_front_' . $clientHash . '_' . ($bucket + $offset), 0, 120), 'rate seed failed');
+        nativeAssert(Cache::set('v10_geetest_rate_verify_front_' . $rateHash . '_' . ($bucket + $offset), 0, 120), 'rate seed failed');
     }
     nativeAssert(Cache::set('v10_geetest_challenge_' . hash('sha256', $token), $state, 600), 'state seed failed');
     return $token;
@@ -183,12 +184,12 @@ if (isset($options['rate-only'])) {
         for ($round = 0; $round < ($expected === 1 ? 2 : 6); $round++) {
             $directory = $work . '/' . $action . '-concurrent-' . $round;
             $seed($directory);
-            $clientHash = substr(hash('sha256', $_SERVER['REMOTE_ADDR'] . '|' . $_SERVER['HTTP_USER_AGENT']), 0, 32);
+            $rateHash = substr(hash('sha256', $_SERVER['REMOTE_ADDR']), 0, 32);
             $bucket = (int) floor(time() / 60);
             for ($offset = 0; $offset < 2; $offset++) {
                 // Synthetic expansion amplifies only native File read/deserialize
                 // timing. Its numeric value remains precisely limit - 1.
-                nativeAssert(Cache::set('v10_geetest_rate_' . $action . '_front_' . $clientHash . '_' . ($bucket + $offset),
+                nativeAssert(Cache::set('v10_geetest_rate_' . $action . '_front_' . $rateHash . '_' . ($bucket + $offset),
                     str_repeat('0', 4 * 1024 * 1024) . ($limit - 1), 120), 'expanded rate seed failed');
             }
             $children = [];
@@ -220,12 +221,12 @@ if (isset($options['rate-only'])) {
         $directory = $work . '/' . $action . '-write-failure';
         nativeUseRuntime($app, $directory);
         $token = $makeToken();
-        $clientHash = substr(hash('sha256', $_SERVER['REMOTE_ADDR'] . '|' . $_SERVER['HTTP_USER_AGENT']), 0, 32);
+        $rateHash = substr(hash('sha256', $_SERVER['REMOTE_ADDR']), 0, 32);
         $bucket = (int) floor(time() / 60);
         for ($offset = 0; $offset < 2; $offset++) {
             // An owned directory at the cache file's exact path makes the real
             // native File::set fail, regardless of the worker's OS privileges.
-            $blocked = Cache::store()->getCacheKey('v10_geetest_rate_' . $action . '_front_' . $clientHash . '_' . ($bucket + $offset));
+            $blocked = Cache::store()->getCacheKey('v10_geetest_rate_' . $action . '_front_' . $rateHash . '_' . ($bucket + $offset));
             nativeAssert(mkdir($blocked, 0700, true), 'cannot prepare isolated cache-write failure');
         }
         if ($action === 'issue') {

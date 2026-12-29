@@ -2,13 +2,13 @@
 
 在 V10 登录、注册等入口接入极验 GT4。支持手机网络切换后的同一浏览器验证。
 
-适用版本 **V10 10.7.5** · 应用版本 **1.0.0** · 应用标识 `GeetestCaptcha` · [MIT 许可](LICENSE)
+适用版本 **V10 10.7.5** · 应用版本 **1.0.1** · 应用标识 `GeetestCaptcha` · [MIT 许可](LICENSE)
 
-[智简魔方应用市场 #2856](https://my.idcsmart.com/shop/shop_detail.html?id=2856) · [下载首装包 1.0.0-r3](https://github.com/006IDC/zjmf-v10-geetest-gt4/releases/download/v1.0.0-r3/geetest_captcha_v1.0.0_zjmf_v10_import.zip) · [SHA-256 校验](https://github.com/006IDC/zjmf-v10-geetest-gt4/releases/download/v1.0.0-r3/geetest_captcha_v1.0.0_SHA256SUMS.txt) · [提交问题](https://github.com/006IDC/zjmf-v10-geetest-gt4/issues)
+[智简魔方应用市场 #2856](https://my.idcsmart.com/shop/shop_detail.html?id=2856) · [下载首装包 1.0.1](https://github.com/006IDC/zjmf-v10-geetest-gt4/releases/download/v1.0.1/geetest_captcha_v1.0.1_zjmf_v10_import.zip) · [SHA-256 校验](https://github.com/006IDC/zjmf-v10-geetest-gt4/releases/download/v1.0.1/geetest_captcha_v1.0.1_SHA256SUMS.txt) · [提交问题](https://github.com/006IDC/zjmf-v10-geetest-gt4/issues)
 
-首次安装可从应用市场获取，也可按下文手动安装 GitHub 首装包。两种方式任选一种。GitHub 自动生成的 Source code 压缩包仅供查阅源码。
+当前已上架版本可从应用市场获取。全新安装也可以使用 GitHub 的 1.0.1 首装包。GitHub 自动生成的 Source code 压缩包仅供查阅源码。
 
-`r3` 是打包修订号，已安装 1.0.0 的站点无需重装。
+现有 1.0.0 站点请通过智简魔方官方升级入口获取兼容更新。
 
 需要极验账号和应用配置，当前仅支持单机文件缓存。[安装说明](docs/INSTALLATION.md)
 
@@ -16,7 +16,7 @@
 
 先准备同一极验应用的 Captcha ID 和 Captcha Key。前台浏览器需允许本站 Cookie。
 
-1. 点击上方的「下载首装包」，解压 `geetest_captcha_v1.0.0_zjmf_v10_import.zip`。
+1. 点击上方的「下载首装包」，解压 `geetest_captcha_v1.0.1_zjmf_v10_import.zip`。
 2. 找到解压后的 `captcha/geetest_captcha`，只把 **`geetest_captcha` 这个文件夹** 上传到 V10 站点的 `public/plugins/captcha/` 目录。
 3. 打开 V10 后台的「验证码接口管理」，找到「极验行为验证第四代」，点击「安装」，再确认已启用。
 

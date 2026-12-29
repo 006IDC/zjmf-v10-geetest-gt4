@@ -55,8 +55,16 @@ class GeetestValidator
         return hash_hmac('sha256', (string) $lotNumber, (string) $captchaKey);
     }
 
-    public static function buildRiskType($mode, $timestamp, $nonce, $captchaKey)
+    /**
+     * @param array $challenge Server-selected mode, timestamp and nonce
+     * @param string $captchaKey Provider signing key
+     * @return string Empty when the challenge is invalid
+     */
+    public static function buildRiskType(array $challenge, $captchaKey)
     {
+        $mode = $challenge['mode'] ?? '';
+        $timestamp = $challenge['timestamp'] ?? '';
+        $nonce = $challenge['nonce'] ?? '';
         $modes = ['ai', 'slide', 'match', 'winlinze', 'nine', 'word', 'phrase', 'icon'];
         if (!in_array((string) $mode, $modes, true)
             || !preg_match('/^[0-9]{10}\.[0-9]{6}$/', (string) $timestamp)
@@ -82,8 +90,16 @@ class GeetestValidator
         return hash('sha256', json_encode($canonical, JSON_UNESCAPED_SLASHES));
     }
 
-    public function verify(array $payload, $captchaId, $captchaKey, $timeoutSeconds)
+    /**
+     * @param array $payload Validated fields from decodePayload()
+     * @param array $options Server-only captcha_id, captcha_key and timeout in seconds
+     * @return array Verification outcome and internal result code
+     */
+    public function verify(array $payload, array $options)
     {
+        $captchaId = $options['captcha_id'] ?? '';
+        $captchaKey = $options['captcha_key'] ?? '';
+        $timeoutSeconds = $options['timeout'] ?? 5;
         if (!function_exists('curl_init')) {
             return ['success' => false, 'code' => 'curl_missing'];
         }

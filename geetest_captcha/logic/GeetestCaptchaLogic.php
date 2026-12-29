@@ -49,7 +49,10 @@ class GeetestCaptchaLogic
                 : '安全验证暂时不可用，请稍后重试；仍失败请联系支持');
         }
 
-        if ($this->rateLimitExceeded('issue', $scope, $this->intConfig('issue_rate_limit', 5, 120))) {
+        if ($this->rateLimitExceeded('issue', [
+            'scope' => $scope,
+            'limit' => $this->intConfig('issue_rate_limit', [5, 120]),
+        ])) {
             return $this->renderUnavailable($isAdmin, '验证请求过于频繁，请稍后再试');
         }
 
@@ -60,7 +63,7 @@ class GeetestCaptchaLogic
             return $this->renderUnavailable($isAdmin, '验证服务暂时不可用，请稍后再试');
         }
 
-        $ttl = $this->intConfig('token_ttl', 120, 600);
+        $ttl = $this->intConfig('token_ttl', [120, 600]);
         $state = [
             'scope'            => $scope,
             'client_hash'      => $this->clientHash(),
@@ -89,7 +92,10 @@ class GeetestCaptchaLogic
         }
 
         $scope = $this->requestScope();
-        if ($this->rateLimitExceeded('verify', $scope, $this->intConfig('verify_rate_limit', 5, 180))) {
+        if ($this->rateLimitExceeded('verify', [
+            'scope' => $scope,
+            'limit' => $this->intConfig('verify_rate_limit', [5, 180]),
+        ])) {
             return $this->failure('rate_limited');
         }
 
@@ -124,7 +130,7 @@ class GeetestCaptchaLogic
             }
 
             $issuedAt = (int) ($state['issued_at'] ?? 0);
-            $ttl = $this->intConfig('token_ttl', 120, 600);
+            $ttl = $this->intConfig('token_ttl', [120, 600]);
             if ($issuedAt < 1 || time() - $issuedAt > $ttl || $issuedAt - time() > 30) {
                 if ($baseCheck) {
                     Cache::delete($cacheKey);
@@ -149,12 +155,11 @@ class GeetestCaptchaLogic
                 return ['status' => 200, 'msg' => '验证成功'];
             }
 
-            $result = $this->validator->verify(
-                $payload,
-                $this->captchaId(),
-                $this->captchaKey(),
-                $this->intConfig('server_timeout', 2, 10)
-            );
+            $result = $this->validator->verify($payload, [
+                'captcha_id' => $this->captchaId(),
+                'captcha_key' => $this->captchaKey(),
+                'timeout' => $this->intConfig('server_timeout', [2, 10]),
+            ]);
             if (empty($result['success'])) {
                 $this->safeLog('provider_verify_failed', [
                     'code'      => (string) ($result['code'] ?? 'unknown'),
@@ -241,16 +246,15 @@ class GeetestCaptchaLogic
         $retryId = 'v10-geetest-retry-' . $suffix;
         $cancelId = 'v10-geetest-cancel-' . $suffix;
         $language = 'zho';
-        $timeout = $this->intConfig('client_timeout', 3000, 30000);
+        $timeout = $this->intConfig('client_timeout', [3000, 30000]);
         $mode = $this->verificationMode();
         $riskType = '';
         if ($mode !== 'smart') {
-            $riskType = GeetestValidator::buildRiskType(
-                $mode,
-                number_format(microtime(true), 6, '.', ''),
-                substr($token, 0, 32),
-                $this->captchaKey()
-            );
+            $riskType = GeetestValidator::buildRiskType([
+                'mode' => $mode,
+                'timestamp' => number_format(microtime(true), 6, '.', ''),
+                'nonce' => substr($token, 0, 32),
+            ], $this->captchaKey());
             if ($riskType === '') {
                 return $this->renderUnavailable($isAdmin, $isAdmin
                     ? '验证形式签名失败，请检查验证码服务配置'
@@ -627,8 +631,9 @@ HTML;
         return in_array($mode, $allowed, true) ? $mode : 'smart';
     }
 
-    private function intConfig($name, $minimum, $maximum)
+    private function intConfig($name, array $bounds)
     {
+        [$minimum, $maximum] = $bounds;
         $value = (int) ($this->config[$name] ?? $this->defaults[$name] ?? $minimum);
         return max((int) $minimum, min((int) $maximum, $value));
     }
@@ -638,8 +643,10 @@ HTML;
         return 'v10_geetest_challenge_' . hash('sha256', (string) $token);
     }
 
-    private function rateLimitExceeded($action, $scope, $limit)
+    private function rateLimitExceeded($action, array $budget)
     {
+        $scope = $budget['scope'];
+        $limit = $budget['limit'];
         $bucket = (int) floor(time() / 60);
         $key = 'v10_geetest_rate_' . preg_replace('/[^a-z_]/', '', (string) $action)
             . '_' . preg_replace('/[^a-z_]/', '', (string) $scope)
